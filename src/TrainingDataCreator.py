@@ -1,6 +1,8 @@
 from pathlib import Path
 import re
+import numpy as np
 import matplotlib.pyplot as plt
+from scipy.signal import savgol_filter
 
 print("SCRIPT STARTED", __file__)
 
@@ -41,7 +43,11 @@ def openControlFile():
             #here i am gonna add the code to replace all of the chars with numbers 1-10 or smth for the graph data
             
             tempControl = "".join(str(ord(char.lower()) - ord('a') + 1) if char.isalpha() else char for char in tempControl)
+            
+            tempControlList = list(tempControl)
+            
             print(tempControl) # for debug only, remove later
+            print(tempControlList) # for debug only, remove later
             
     if found == 0:
         print("No files found in:", controlDir)
