@@ -17,7 +17,7 @@ caseDir = currentDir.parent / "data" / "Training" / "parkinsons_cases"
 def openControlFile():
     global numVar
     found = 0
-    while numVar < 10: #change to 100 before final (10 for testing)
+    while numVar < 2: #change to 100 before final (2 for testing)
         controlFile = controlDir / ("parkinsons_control_" + f"{numVar:03d}" + ".txt")
         numVar += 1
         if not controlFile.exists():
@@ -45,6 +45,26 @@ def openControlFile():
             tempControl = "".join(str(ord(char.lower()) - ord('a') + 1) if char.isalpha() else char for char in tempControl)
             
             tempControlList = list(tempControl)
+            
+            n = len(tempControlList)
+            x = np.arange(n)
+            y = np.array(tempControlList)
+            
+            window = int(n * 0.03)
+            if window % 2 == 0:
+                window += 1
+            window = max(window, 5)            
+            y_smooth = savgol_filter(y, window_length=window, polyorder=3)
+            plt.figure(figsize=(10, 5))
+            plt.plot(x, y, color="lightgray", alpha=0.5, label=f"Raw Data ({n} points)")
+            plt.plot(x, y_smooth, color="blue", linewidth=2, label=f"Smoothed Trend (window={window})")
+            plt.title("Individual Graph, Control " + str(numVar))
+            plt.xlabel("Index")
+            plt.ylabel("Value")
+            plt.ylim(-0.5, 9.5)
+            plt.legend()
+            plt.grid(True)
+            plt.show()
             
             print(tempControl) # for debug only, remove later
             print(tempControlList) # for debug only, remove later
