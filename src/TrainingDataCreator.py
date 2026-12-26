@@ -92,5 +92,85 @@ def openControlFile():
     #save the data to the data folder i made
     dataFilepath = currentDir / "Training_Data" / "Control_Avg_Training.txt"
     dataFilepath.write_text(",".join(map(str, finalDataControl)))
+    
+def openCaseFile(max_files=100):
+    totals_case_list = []
+    count = 0
+
+    for num in range(max_files): #change to 100 before final (whatever it is rn is for testing unless it is 100)
+        case_file = caseDir / f"parkinsons_case_{num:03d}.txt"
+        if not case_file.exists():
+            continue
+
+        temp_case = case_file.read_text(encoding="utf-8")
+
+        # from here i simplify the entire file and stripp the unneeded things and values
+        temp_case = re.sub(
+            r"Synthetic Parkinson's 23andMe file for (?:case|control) profile",
+            "",
+            temp_case,
+        )
+        temp_case = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", temp_case)
+        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
+            temp_case = temp_case.replace(token, "")
+
+        temp_case_list = []
+        for char in temp_case:
+            if "a" <= char.lower() <= "z":
+                temp_case_list.append(ord(char.lower()) - ord("a") + 1)
+            elif "0" <= char <= "9":
+                temp_case_list.append(int(char))
+
+        if not temp_case_list:
+            continue
+
+        if not totals_case_list:
+            totals_case_list = [0] * len(temp_case_list)
+        elif len(temp_case_list) > len(totals_case_list):
+            totals_case_list.extend([0] * (len(temp_case_list) - len(totals_case_list)))
+
+        for i, val in enumerate(temp_case_list):
+            totals_case_list[i] += val
+
+        count += 1
+
+    # very end of function where the final average list of every value will get calculated
+    final_data_case = [total / count for total in totals_case_list] if count > 0 else []
+    print(final_data_case) #debug
+
+    #saves the png graph to the graph folder i made
+    graphs_dir = currentDir / "Training_Graphs"
+    data_dir = currentDir / "Training_Data"
+    graphs_dir.mkdir(parents=True, exist_ok=True)
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    if len(final_data_case) >= 5:
+        n = len(final_data_case)
+        x = np.arange(n)
+        y = np.array(final_data_case, dtype=float)
+
+        window = int(n * 0.03)
+        if window % 2 == 0:
+            window += 1
+        window = max(5, min(window, n if n % 2 == 1 else n - 1))
+        polyorder = min(3, window - 1)
+
+        y_smooth = savgol_filter(y, window_length=window, polyorder=polyorder)
+
+        plt.figure(figsize=(10, 5))
+        plt.plot(x, y, color="lightgray", alpha=0.5, label=f"Raw Data ({n} points)")
+        plt.plot(x, y_smooth, color="blue", linewidth=2, label=f"Smoothed Trend (window={window})")
+        plt.title("Average Graph, Case")
+        plt.xlabel("Index")
+        plt.ylabel("Value")
+        plt.legend()
+        plt.grid(True)
+        plt.savefig(graphs_dir / "Case_Avg_Training.png", dpi=300, bbox_inches="tight")
+        plt.close()
+
+    #save the data to the data folder i made
+    data_filepath = data_dir / "Case_Avg_Training.txt"
+    data_filepath.write_text(",".join(map(str, final_data_case)), encoding="utf-8")
 
 openControlFile()
+openCaseFile()
