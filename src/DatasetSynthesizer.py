@@ -4,14 +4,14 @@ import pandas as pd
 
 def generate_patient_cohort(weight_table_path, output_dir, cohort_type="case", num_files=10):
     try:
-        # \s+ handles irregular spacing; comment='#' skips metadata rows
+        # handles irregular spacing
         weights_df = pd.read_csv(weight_table_path, sep=r'\s+', comment='#')
     except Exception:
         print("[Error]")
         return
 
     output_dir = Path(output_dir)
-    # parents=True creates missing folders; exist_ok=True avoids error if folder exists
+    # creates missing folders
     output_dir.mkdir(parents=True, exist_ok=True)
 
     alt_alleles = {'A': 'G', 'C': 'T', 'G': 'A', 'T': 'C'}
@@ -24,7 +24,7 @@ def generate_patient_cohort(weight_table_path, output_dir, cohort_type="case", n
 
         for _, row in weights_df.iterrows():
             rsid = str(row['rsID'])
-            chrom = str(row['chr_name']).replace('chr', '') # Remove 'chr' prefix
+            chrom = str(row['chr_name']).replace('chr', '')
             position = str(row['chr_position'])
 
             effect_allele = str(row['effect_allele']).strip()
