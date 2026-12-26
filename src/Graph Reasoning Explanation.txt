@@ -1,0 +1,5 @@
+im gonna explain why i made the Ai do some graphy thingies bc its lwk 11:19 and ik that im gonna have no idea what i was doing when i go back to this
+
+so basically the reason that I decided to use a graoh is becuase this way, we can see all of the datapoints of all of the characters that are in all of the files. Because of the randomness of these numbers, the graph should essentially cancel most of itself out, and the only datapoints that will not will be the ones that are impoitant to the prediction or parkinsons disease. THe graoh will also be good because it lets people look at the data in a way that makes sense insytead of being just a list of numbers, and it is a way to make the project more interactive in its display with the website or smth for the judges.
+
+pretty sure thats it.
