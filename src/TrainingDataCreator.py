@@ -11,13 +11,18 @@ currentDir = Path(__file__).resolve().parent
 controlDir = currentDir.parent / "data" / "Training" / "healthy_controls"
 caseDir = currentDir.parent / "data" / "Training" / "parkinsons_cases"
 
+#I think i miught wanna js put the entire dataset synthesizer code in this code then it can generate it and chnage it all to be graph ready
+
+#downside: then the UI that we make later cannot have the option to view the data file of anyt individual person. idk if this is a big deal tho, kinda makes the code easier cause we dont need the files in the data folder, and we could run it all at once, not js with the limited amt that we make before.
+
+#ovcerall i like that idea so i think im gonna finish this file then im gonna try my best to do it
 
 def openControlFile():
     global numVar
     totalsList = []
     count = 0
 
-    while numVar < 100: #change to 100 before final (whatever it is rn is for testing)
+    while numVar < 100: #change to 100 before final (whatever it is rn is for testing unless it is 100)
         controlFile = controlDir / ("parkinsons_control_" + f"{numVar:03d}" + ".txt")
         if not controlFile.exists():
             numVar += 1
