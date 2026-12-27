@@ -36,3 +36,23 @@ https://www.pgscatalog.org/score/PGS000902/
   <dt>Zhang, J., Zhou, W., Yu, H., Wang, T., Wang, X., Liu, L., & Wen, Y. (2023).</dt>
   <dd><em>Prediction of Parkinson's Disease Using Machine Learning Methods.</em> Biomolecules, 13(12), 1761. https://doi.org/10.3390/biom13121761</dd>
 </dl>
+
+<dl>
+  <dt>Zhang, W., Wu, Y., Yuan, Y., Wang, L., Yu, B., Li, X., Yao, Z., & Liang, B. (2024).</dt>
+  <dd><em>RETRACTED: Identification of key biomarkers for predicting atherosclerosis progression in polycystic ovary syndrome via bioinformatics analysis and machine learning.</em> Computers in Biology and Medicine, 183, Article 109239. https://doi.org/10.1016/j.compbiomed.2024.109239</dd>
+</dl>
+
+<dl>
+  <dt>Lyu, H. (2026).</dt>
+  <dd><em>Special Issue “Machine Learning Applications in Bioinformatics and Biomedicine: 3rd Edition.”</em> International Journal of Molecular Sciences, 27(15), 6664. https://doi.org/10.3390/ijms27156664</dd>
+</dl>
+
+<dl>
+  <dt>Orenbuch, R., Shearer, C. A., Kollasch, A. W., Spinner, A. D., Hopf, T., van Niekerk, L., Franceschi, D., Dias, M., Frazer, J., & Marks, D. S. (2025).</dt>
+  <dd><em> Proteome-wide model for human disease genetics.</em> Nature Genetics, 57(12), 3165–3174. https://doi.org/10.1038/s41588-025-02400-1</dd>
+</dl>
+
+<dl>
+  <dt>Blauwendraat, C., Nalls, M. A., & Singleton, A. B. (2020).</dt>
+  <dd><em> The genetic architecture of Parkinson's disease.</em> The Lancet Neurology, 19(2), 170–178. https://doi.org/10.1016/S1474-4422(19)30287-X</dd>
+</dl>
