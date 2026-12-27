@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import re
 import numpy as np
@@ -9,21 +10,27 @@ import math
 
 # ive done so much but im prob gonna have to write comments to myself to explain how all of this works for changes later - future me is gonna hate me
 
+cases = []
+controls = []
+
+filesToDo = 1000
+
 numVar = 1
 numVar2 = 1
 
 currentDir = Path(__file__).resolve().parent
-controlDir = currentDir.parent / "data" / "Training" / "healthy_controls"
-caseDir = currentDir.parent / "data" / "Training" / "parkinsons_cases"
 
-# here is where im addign the dataset synth, so its gonna be a function generateCohort, and its gonna prob be pretty long, and it wont work till i edit the rest of the code to use it instead of the txt files called alr.
+globalMin = None
+globalMax = None
 
-def generateCohorts(numSamples=100):
+# here is where im addign the dataset synth, so its gonna prob be a function generateCohort, and its gonna prob be pretty long, and it wont work till i edit the rest of the code to use it instead of the txt files called alr.
+
+def generateCohorts(numSamples=filesToDo):
     path = Path(__file__).resolve().parent.parent / "data" / "gp2_parkinsons_weights.txt"
     if not path.exists():
         raise FileNotFoundError("incorrect filepath") #debug
     
-    df = pd.read_csv(path, sep+r"\s+", comment = "#")
+    df = pd.read_csv(path, sep=r"\s+", comment = "#")
     altAlleles = {"A": "G", "C": "T", "G": "A", "T": "C"}
     baseLogit = math.log(0.25 / 0.75)
     
@@ -32,10 +39,7 @@ def generateCohorts(numSamples=100):
     positions = df["chr_position"].astype(str)
     effectAlleles = df["effect_allele"].astype(str).str.strip()
     weights = pd.to_numeric(df["effect_weight"], errors="coerce").fillna(0.0)
-    
-    cases = []
-    controls = []
-    
+        
     for cohortType, targetList, shift in (
         ("case", cases, 0.8),
         ("control", controls, -0.8),
@@ -69,137 +73,88 @@ def generateCohorts(numSamples=100):
 
 #ovcerall i like that idea so i think im gonna finish this file then im gonna try my best to do it
 
-def openControlFile():
-    global numVar
-    totalsList = []
+
+def getGraphScale():
+    allValues = []
+
+    for file in controls + cases:
+        tempFile = re.sub(
+            r"# Synthetic Parkinson's 23andMe file for (?:case|control) profile #\d+",
+            "",
+            file,
+        )
+        tempFile = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempFile)
+        tempFile = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempFile)
+
+        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
+            tempFile = tempFile.replace(token, "")
+
+        for char in tempFile:
+            if "a" <= char.lower() <= "z":
+                allValues.append(ord(char.lower()) - ord("a") + 1)
+            elif "0" <= char <= "9":
+                allValues.append(int(char))
+
+    return min(allValues), max(allValues)
+
+
+def openControlFile(maxFiles=filesToDo):
+    totalsControlList = []
     count = 0
 
-    while numVar < 100: #change to 100 before final (whatever it is rn is for testing unless it is 100)
-        controlFile = controlDir / ("parkinsons_control_" + f"{numVar:03d}" + ".txt")
-        if not controlFile.exists():
-            numVar += 1
-            continue
-
-        with open(controlFile, "r", encoding="utf-8") as file:
-            tempControl = file.read()
-
-            # from here i simplify the entire file and stripp the unneeded things and values
-            tempControl = tempControl.replace("Synthetic Parkinson's 23andMe file for control profile", "")
-            tempControl = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempControl)
-            tempControl = tempControl.replace(" ", "")
-            tempControl = tempControl.replace("#", "")
-            tempControl = tempControl.replace("rs", "")
-            tempControl = tempControl.replace("chromosome", "")
-            tempControl = tempControl.replace("position", "")
-            tempControl = tempControl.replace("genotype", "")
-            tempControl = tempControl.replace("\n", "")
-            tempControl = tempControl.replace("\t", "")
-
-            tempControlList = []
-            for char in tempControl:
-                if char.isalpha():
-                    tempControlList.append(ord(char.lower()) - ord("a") + 1)
-                elif char.isdigit():
-                    tempControlList.append(int(char))
-
-            if len(totalsList) == 0:
-                totalsList = [0] * len(tempControlList)
-
-            for i in range(min(len(totalsList), len(tempControlList))):
-                totalsList[i] += tempControlList[i]
-
-            count += 1
-
-        numVar += 1
-
-    # very end of function where the final average list of every value will get calculated
-    if count > 0:
-        finalDataControl = [total / count for total in totalsList]
-    else:
-        finalDataControl = []
-    print(finalDataControl) #debug
-
-    #saves the png graph to the graph folder i made
-    n = len(finalDataControl)
-    x = np.arange(n)
-    y = np.array(finalDataControl)
-
-    window = int(n * 0.03)
-    if window % 2 == 0:
-        window += 1
-    window = max(window, 5)
-    y_smooth = savgol_filter(y, window_length=window, polyorder=3)
-    plt.figure(figsize=(10, 5))
-    plt.plot(x, y, color="lightgray", alpha=0.5, label=f"Raw Data ({n} points)")
-    plt.plot(x, y_smooth, color="blue", linewidth=2, label=f"Smoothed Trend (window={window})")
-    plt.title("Average Graph, Control")
-    plt.xlabel("Index")
-    plt.ylabel("Value")
-    plt.legend()
-    plt.grid(True)
-
-    plt.savefig(currentDir / "Training_Graphs" / "Control_Avg_Training.png", dpi=300, bbox_inches="tight")
-    plt.close()
-
-    #save the data to the data folder i made
-    dataFilepath = currentDir / "Training_Data" / "Control_Avg_Training.txt"
-    dataFilepath.write_text(",".join(map(str, finalDataControl)))
+    for num in range(maxFiles): #change to 100 before final (whatever it is rn is for testing unless it is 100) nvm doesnt matter made an external variable
     
-def openCaseFile(max_files=100):
-    totals_case_list = []
-    count = 0
-
-    for num in range(max_files): #change to 100 before final (whatever it is rn is for testing unless it is 100)
-        case_file = caseDir / f"parkinsons_case_{num:03d}.txt"
-        if not case_file.exists():
-            continue
-
-        temp_case = case_file.read_text(encoding="utf-8")
+        controlFile = controls[num]
+        tempControl = controlFile
 
         # from here i simplify the entire file and stripp the unneeded things and values
-        temp_case = re.sub(
-            r"Synthetic Parkinson's 23andMe file for (?:case|control) profile",
+        tempControl = re.sub(
+            r"# Synthetic Parkinson's 23andMe file for (?:case|control) profile #\d+",
             "",
-            temp_case,
+            tempControl,
         )
-        temp_case = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", temp_case)
+        tempControl = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempControl)
+        tempControl = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempControl)
         for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
-            temp_case = temp_case.replace(token, "")
-
-        temp_case_list = []
-        for char in temp_case:
+            tempControl = tempControl.replace(token, "")
+        
+        print(tempControl) #debug
+        
+        tempControlList = []
+        for char in tempControl:
             if "a" <= char.lower() <= "z":
-                temp_case_list.append(ord(char.lower()) - ord("a") + 1)
+                tempControlList.append(ord(char.lower()) - ord("a") + 1)
             elif "0" <= char <= "9":
-                temp_case_list.append(int(char))
+                tempControlList.append(int(char))
 
-        if not temp_case_list:
+        if not tempControlList:
             continue
 
-        if not totals_case_list:
-            totals_case_list = [0] * len(temp_case_list)
-        elif len(temp_case_list) > len(totals_case_list):
-            totals_case_list.extend([0] * (len(temp_case_list) - len(totals_case_list)))
+        if not totalsControlList:
+            totalsControlList = [0] * len(tempControlList)
 
-        for i, val in enumerate(temp_case_list):
-            totals_case_list[i] += val
+        if len(tempControlList) != len(totalsControlList):
+            raise ValueError(f"Control file {num} has {len(tempControlList)} values; expected {len(totalsControlList)}.")
+
+        for i, val in enumerate(tempControlList):
+            totalsControlList[i] += val
 
         count += 1
 
     # very end of function where the final average list of every value will get calculated
-    final_data_case = [total / count for total in totals_case_list] if count > 0 else []
-    print(final_data_case) #debug
+    finalDataControl = [total / count for total in totalsControlList] if count > 0 else []
+    print(finalDataControl) #debug
 
     #saves the png graph to the graph folder i made
-    graphs_dir = currentDir / "Training_Graphs"
-    data_dir = currentDir / "Training_Data"
-    graphs_dir.mkdir(parents=True, exist_ok=True)
-    data_dir.mkdir(parents=True, exist_ok=True)
+    graphsDir = currentDir / "Training_Graphs"
+    dataDir = currentDir / "Training_Data"
+    graphsDir.mkdir(parents=True, exist_ok=True)
+    dataDir.mkdir(parents=True, exist_ok=True)
 
-    if len(final_data_case) >= 5:
-        n = len(final_data_case)
+    if len(finalDataControl) >= 5:
+        n = len(finalDataControl)
         x = np.arange(n)
-        y = np.array(final_data_case, dtype=float)
+        y = np.array(finalDataControl, dtype=float)
 
         window = int(n * 0.03)
         if window % 2 == 0:
@@ -207,23 +162,109 @@ def openCaseFile(max_files=100):
         window = max(5, min(window, n if n % 2 == 1 else n - 1))
         polyorder = min(3, window - 1)
 
-        y_smooth = savgol_filter(y, window_length=window, polyorder=polyorder)
+        ySmooth = savgol_filter(y, window_length=window, polyorder=polyorder)
 
         plt.figure(figsize=(10, 5))
         plt.plot(x, y, color="lightgray", alpha=0.5, label=f"Raw Data ({n} points)")
-        plt.plot(x, y_smooth, color="blue", linewidth=2, label=f"Smoothed Trend (window={window})")
+        plt.plot(x, ySmooth, color="blue", linewidth=2, label=f"Smoothed Trend (window={window})")
+        plt.title("Average Graph, Control")
+        plt.xlabel("Index")
+        plt.ylabel("Value")
+        plt.legend()
+        plt.xlim(0, n - 1)
+        plt.ylim(globalMin, globalMax)
+        plt.grid(True)
+        plt.savefig(graphsDir / "Control_Avg_Training.png", dpi=300, bbox_inches="tight")
+        plt.close()
+
+    #save the data to the data folder i made
+    dataFilepath = dataDir / "Control_Avg_Training.txt"
+    dataFilepath.write_text(",".join(map(str, finalDataControl)), encoding="utf-8")
+    
+
+def openCaseFile(maxFiles=filesToDo):
+    totalsCaseList = []
+    count = 0
+
+    for num in range(maxFiles): #change to 100 before final (whatever it is rn is for testing unless it is 100)
+    
+        caseFile = cases[num]
+        tempCase = caseFile
+
+        # from here i simplify the entire file and stripp the unneeded things and values
+        tempCase = re.sub(
+            r"# Synthetic Parkinson's 23andMe file for (?:case|control) profile #\d+",
+            "",
+            tempCase,
+        )
+        tempCase = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempCase)
+        tempCase = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempCase)
+        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
+            tempCase = tempCase.replace(token, "")
+
+        tempCaseList = []
+        for char in tempCase:
+            if "a" <= char.lower() <= "z":
+                tempCaseList.append(ord(char.lower()) - ord("a") + 1)
+            elif "0" <= char <= "9":
+                tempCaseList.append(int(char))
+
+        if not tempCaseList:
+            continue
+
+        if not totalsCaseList:
+            totalsCaseList = [0] * len(tempCaseList)
+
+        if len(tempCaseList) != len(totalsCaseList):
+            raise ValueError(f"Case file {num} has {len(tempCaseList)} values; expected {len(totalsCaseList)}.")
+
+        for i, val in enumerate(tempCaseList):
+            totalsCaseList[i] += val
+
+        count += 1
+
+    # very end of function where the final average list of every value will get calculated
+    finalDataCase = [total / count for total in totalsCaseList] if count > 0 else []
+    print(finalDataCase) #debug
+
+    #saves the png graph to the graph folder i made
+    graphsDir = currentDir / "Training_Graphs"
+    dataDir = currentDir / "Training_Data"
+    graphsDir.mkdir(parents=True, exist_ok=True)
+    dataDir.mkdir(parents=True, exist_ok=True)
+
+    if len(finalDataCase) >= 5:
+        n = len(finalDataCase)
+        x = np.arange(n)
+        y = np.array(finalDataCase, dtype=float)
+
+        window = int(n * 0.03)
+        if window % 2 == 0:
+            window += 1
+        window = max(5, min(window, n if n % 2 == 1 else n - 1))
+        polyorder = min(3, window - 1)
+
+        ySmooth = savgol_filter(y, window_length=window, polyorder=polyorder)
+
+        plt.figure(figsize=(10, 5))
+        plt.plot(x, y, color="lightgray", alpha=0.5, label=f"Raw Data ({n} points)")
+        plt.plot(x, ySmooth, color="blue", linewidth=2, label=f"Smoothed Trend (window={window})")
         plt.title("Average Graph, Case")
         plt.xlabel("Index")
         plt.ylabel("Value")
         plt.legend()
+        plt.xlim(0, n - 1)
+        plt.ylim(globalMin, globalMax)
         plt.grid(True)
-        plt.savefig(graphs_dir / "Case_Avg_Training.png", dpi=300, bbox_inches="tight")
+        plt.savefig(graphsDir / "Case_Avg_Training.png", dpi=300, bbox_inches="tight")
         plt.close()
 
     #save the data to the data folder i made
-    data_filepath = data_dir / "Case_Avg_Training.txt"
-    data_filepath.write_text(",".join(map(str, final_data_case)), encoding="utf-8")
+    dataFilepath = dataDir / "Case_Avg_Training.txt"
+    dataFilepath.write_text(",".join(map(str, finalDataCase)), encoding="utf-8")
+
 
 generateCohorts()
+globalMin, globalMax = getGraphScale()
 openControlFile()
 openCaseFile()
