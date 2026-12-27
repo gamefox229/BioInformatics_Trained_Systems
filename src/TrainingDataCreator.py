@@ -28,7 +28,7 @@ globalMax = None
 def generateCohorts(numSamples=filesToDo):
     path = Path(__file__).resolve().parent.parent / "data" / "gp2_parkinsons_weights.txt"
     if not path.exists():
-        raise FileNotFoundError("incorrect filepath") #debug
+        raise FileNotFoundError("incorrect filepath") #debug (kinda)
     
     df = pd.read_csv(path, sep=r"\s+", comment = "#")
     altAlleles = {"A": "G", "C": "T", "G": "A", "T": "C"}
@@ -141,6 +141,8 @@ def openControlFile(maxFiles=filesToDo):
 
         count += 1
 
+        print(count) #debug
+
     # very end of function where the final average list of every value will get calculated
     finalDataControl = [total / count for total in totalsControlList] if count > 0 else []
     print(finalDataControl) #debug
@@ -221,7 +223,11 @@ def openCaseFile(maxFiles=filesToDo):
         for i, val in enumerate(tempCaseList):
             totalsCaseList[i] += val
 
+        print(tempCase) #debug
+
         count += 1
+        
+        print(count) #debug
 
     # very end of function where the final average list of every value will get calculated
     finalDataCase = [total / count for total in totalsCaseList] if count > 0 else []
