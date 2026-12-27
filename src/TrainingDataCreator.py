@@ -1,8 +1,13 @@
 from pathlib import Path
 import re
 import numpy as np
+import random
 import matplotlib.pyplot as plt
 from scipy.signal import savgol_filter
+import pandas as pd
+import math
+
+# ive done so much but im prob gonna have to write comments to myself to explain how all of this works for changes later - future me is gonna hate me
 
 numVar = 1
 numVar2 = 1
@@ -11,7 +16,54 @@ currentDir = Path(__file__).resolve().parent
 controlDir = currentDir.parent / "data" / "Training" / "healthy_controls"
 caseDir = currentDir.parent / "data" / "Training" / "parkinsons_cases"
 
-#I think i miught wanna js put the entire dataset synthesizer code in this code then it can generate it and chnage it all to be graph ready
+# here is where im addign the dataset synth, so its gonna be a function generateCohort, and its gonna prob be pretty long, and it wont work till i edit the rest of the code to use it instead of the txt files called alr.
+
+def generateCohorts(numSamples=100):
+    path = Path(__file__).resolve().parent.parent / "data" / "gp2_parkinsons_weights.txt"
+    if not path.exists():
+        raise FileNotFoundError("incorrect filepath") #debug
+    
+    df = pd.read_csv(path, sep+r"\s+", comment = "#")
+    altAlleles = {"A": "G", "C": "T", "G": "A", "T": "C"}
+    baseLogit = math.log(0.25 / 0.75)
+    
+    rsids = df["rsID"].astype(str)
+    chroms = df["chr_name"].astype(str)
+    positions = df["chr_position"].astype(str)
+    effectAlleles = df["effect_allele"].astype(str).str.strip()
+    weights = pd.to_numeric(df["effect_weight"], errors="coerce").fillna(0.0)
+    
+    cases = []
+    controls = []
+    
+    for cohortType, targetList, shift in (
+        ("case", cases, 0.8),
+        ("control", controls, -0.8),
+    ):
+
+        snpModels = []
+        for eff, w in zip(effectAlleles, weights):
+            eff = eff if len(eff) == 1 else "A"
+            alt = altAlleles.get(eff, "C")
+            logit = baseLogit + float(w) + shift
+            p = max(0.02, min(0.98, 1.0 / (1.0 + math.exp(-logit))))
+            snpModels.append(
+                ([eff + eff, eff + alt, alt + alt], [p * p, 2 * p * (1 - p), (1 - p) ** 2])
+            )
+            
+        for i in range(1, numSamples + 1):
+            lines = [
+                f"# Synthetic Parkinson's 23andMe file for {cohortType} profile #{i:03d}",
+                "# rsid\tchromosome\tposition\tgenotype",
+            ]
+            for rsid, chrom, pos, (choices, geno_weights) in zip(
+                rsids, chroms, positions, snpModels
+            ):
+                genotype = random.choices(choices, weights=geno_weights, k=1)[0]
+                lines.append(f"{rsid}\t{chrom}\t{pos}\t{genotype}")
+            targetList.append("\n".join(lines) + "\n")
+
+#I think i miught wanna js put the entire dataset synthesizer code in this code then it can generate it and chnage it all to be graph ready - yep, did that, still doesnt work cause i havent changed the rest of the code
 
 #downside: then the UI that we make later cannot have the option to view the data file of anyt individual person. idk if this is a big deal tho, kinda makes the code easier cause we dont need the files in the data folder, and we could run it all at once, not js with the limited amt that we make before.
 
@@ -172,5 +224,6 @@ def openCaseFile(max_files=100):
     data_filepath = data_dir / "Case_Avg_Training.txt"
     data_filepath.write_text(",".join(map(str, final_data_case)), encoding="utf-8")
 
+generateCohorts()
 openControlFile()
 openCaseFile()
