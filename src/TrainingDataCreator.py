@@ -116,9 +116,7 @@ def openControlFile(maxFiles=filesToDo):
         tempControl = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempControl)
         for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
             tempControl = tempControl.replace(token, "")
-        
-        print(tempControl) #debug
-        
+                
         tempControlList = []
         for char in tempControl:
             if "a" <= char.lower() <= "z":
@@ -140,7 +138,9 @@ def openControlFile(maxFiles=filesToDo):
 
         count += 1
 
-        print(count) #debug
+        print(tempControl) #debug
+
+        print("\n" + str(count) + "\n") #debug
 
     # very end of function where the final average list of every value will get calculated
     finalDataControl = [total / count for total in totalsControlList] if count > 0 else []
