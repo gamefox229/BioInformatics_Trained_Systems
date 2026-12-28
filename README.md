@@ -56,3 +56,11 @@ https://www.pgscatalog.org/score/PGS000902/
   <dt>Blauwendraat, C., Nalls, M. A., & Singleton, A. B. (2020).</dt>
   <dd><em> The genetic architecture of Parkinson's disease.</em> The Lancet Neurology, 19(2), 170–178. https://doi.org/10.1016/S1474-4422(19)30287-X</dd>
 </dl>
+
+**<ins>Cloning</ins>**
+
+```bash
+$ git clone https://github.com/gamefox229/BioInformatics_Trained_Systems.git
+$ cd BioInformatics_Trained_Systems
+$ pip install .
+```
