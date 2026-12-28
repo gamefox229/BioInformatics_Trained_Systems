@@ -60,14 +60,14 @@ https://www.pgscatalog.org/score/PGS000902/
 **<ins>Cloning</ins>**
 
 ```bash
-$ git clone https://github.com/gamefox229/BioInformatics_Trained_Systems.git
-$ cd BioInformatics_Trained_Systems
-$ pip install .
+git clone https://github.com/gamefox229/BioInformatics_Trained_Systems.git
+cd BioInformatics_Trained_Systems
+pip install .
 ```
 
 **<ins>To Run the Training Data Creator</ins>**
 
 ```bash
-$ cd src
-$ python3 TrainingDataCreator.py
+cd src
+python3 TrainingDataCreator.py
 ```
