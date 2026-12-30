@@ -79,25 +79,26 @@ def generateCohorts(numSamples=filesToDo): #function for the generating all of t
 def getGraphScale():
     allValues = []
 
+#loops through every case and control file to find the min and max values
     for file in controls + cases:
-        tempFile = re.sub(
+        tempFile = re.sub( #removes the profile description from the file
             r"# Synthetic Parkinson's 23andMe file for (?:case|control) profile #\d+",
             "",
             file,
         )
-        tempFile = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempFile)
-        tempFile = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempFile)
+        tempFile = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempFile) #removes the headers from the files
+        tempFile = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempFile) #removes the chromosome numbers
 
-        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
+        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"): #removes remaining formatting shit
             tempFile = tempFile.replace(token, "")
 
-        for char in tempFile:
+        for char in tempFile: #converts letters into numbers and converts numbers into numbers that are the same number that they were
             if "a" <= char.lower() <= "z":
                 allValues.append(ord(char.lower()) - ord("a") + 1)
             elif "0" <= char <= "9":
                 allValues.append(int(char))
 
-    return min(allValues), max(allValues)
+    return min(allValues), max(allValues) #send the min and max we got earlier to the rest of the code to use
 
 
 def openControlFile(maxFiles=filesToDo):
