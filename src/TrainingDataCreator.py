@@ -33,38 +33,41 @@ def generateCohorts(numSamples=filesToDo): #function for the generating all of t
     altAlleles = {"A": "G", "C": "T", "G": "A", "T": "C"} # maps the dna base to its transition alternale allele
     baseLogit = math.log(0.25 / 0.75) #calculates the baseline logit for a 25% prob
         
-    rsids = df["rsID"].astype(str)
-    chroms = df["chr_name"].astype(str)
-    positions = df["chr_position"].astype(str)
-    effectAlleles = df["effect_allele"].astype(str).str.strip()
-    weights = pd.to_numeric(df["effect_weight"], errors="coerce").fillna(0.0)
+    rsids = df["rsID"].astype(str) #converts the SNP IDs from the doc to strings
+    chroms = df["chr_name"].astype(str) # converts the chromosome names to strings
+    positions = df["chr_position"].astype(str) # converts genomic positions into strings
+    effectAlleles = df["effect_allele"].astype(str).str.strip() # trims effect alleles and turns them into strings
+    weights = pd.to_numeric(df["effect_weight"], errors="coerce").fillna(0.0) #weights converted to floats, invalid values replaced with 0
         
+        
+    # loop through the case and control cohorts, push them it opp directions with the .8
     for cohortType, targetList, shift in (
         ("case", cases, 0.8),
         ("control", controls, -0.8),
     ):
-
-        snpModels = []
-        for eff, w in zip(effectAlleles, weights):
-            eff = eff if len(eff) == 1 else "A"
-            alt = altAlleles.get(eff, "C")
-            logit = baseLogit + float(w) + shift
-            p = max(0.02, min(0.98, 1.0 / (1.0 + math.exp(-logit))))
-            snpModels.append(
+  
+        snpModels = [] #sotres per snp geneotype choices
+        for eff, w in zip(effectAlleles, weights): #pairs the affect allels to its weights to make the snp
+            eff = eff if len(eff) == 1 else "A" #if something fucks up, then falls back to allele a
+            alt = altAlleles.get(eff, "C") #finds the opp of the allele, which is C if there is none
+            logit = baseLogit + float(w) + shift #find the shifted odds from the baseline and snp weight
+            p = max(0.02, min(0.98, 1.0 / (1.0 + math.exp(-logit)))) #convert odds to a probability locked between 0.02 and 0.98
+            snpModels.append( #save genotypes and probabilities
                 ([eff + eff, eff + alt, alt + alt], [p * p, 2 * p * (1 - p), (1 - p) ** 2])
             )
             
-        for i in range(1, numSamples + 1):
-            lines = [
+        #generates the number of the synthetic sample profiles
+        for i in range(1, numSamples + 1): 
+            lines = [ #start the 23andme style file with this header
                 f"# Synthetic Parkinson's 23andMe file for {cohortType} profile #{i:03d}",
                 "# rsid\tchromosome\tposition\tgenotype",
             ]
-            for rsid, chrom, pos, (choices, geno_weights) in zip(
+            for rsid, chrom, pos, (choices, geno_weights) in zip( #sample a genotype for every snp using probability weights
                 rsids, chroms, positions, snpModels
             ):
-                genotype = random.choices(choices, weights=geno_weights, k=1)[0]
-                lines.append(f"{rsid}\t{chrom}\t{pos}\t{genotype}")
-            targetList.append("\n".join(lines) + "\n")
+                genotype = random.choices(choices, weights=geno_weights, k=1)[0] #pick random genotype string for the sample
+                lines.append(f"{rsid}\t{chrom}\t{pos}\t{genotype}") #append the anp row
+            targetList.append("\n".join(lines) + "\n") #join lines into one block and append to cohort list
 
 #I think i miught wanna js put the entire dataset synthesizer code in this code then it can generate it and chnage it all to be graph ready - yep, did that, still doesnt work cause i havent changed the rest of the code
 
