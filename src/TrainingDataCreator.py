@@ -202,14 +202,14 @@ def openCaseFile(maxFiles=filesToDo): #function that opens the case files
             "",
             tempCase,
         )
-        tempCase = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempCase)
-        tempCase = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempCase)
-        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
+        tempCase = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempCase) #splits the file by headers
+        tempCase = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempCase) #removes the chromosome numbers
+        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"): #removes all of the stuff that i made it remove
             tempCase = tempCase.replace(token, "")
 
-        tempCaseList = []
+        tempCaseList = [] #temporary list for the cases
         for char in tempCase:
-            if "a" <= char.lower() <= "z":
+            if "a" <= char.lower() <= "z": #swaps all of the letters for ghe corresponding mumbers 1-26
                 tempCaseList.append(ord(char.lower()) - ord("a") + 1)
             elif "0" <= char <= "9":
                 tempCaseList.append(int(char))
@@ -218,9 +218,9 @@ def openCaseFile(maxFiles=filesToDo): #function that opens the case files
             continue
 
         if not totalsCaseList:
-            totalsCaseList = [0] * len(tempCaseList)
+            totalsCaseList = [0] * len(tempCaseList) #fallback
 
-        if len(tempCaseList) != len(totalsCaseList):
+        if len(tempCaseList) != len(totalsCaseList): #error for if the lists are not the same length
             raise ValueError(f"Case file {num} has {len(tempCaseList)} values; expected {len(totalsCaseList)}.")
 
         for i, val in enumerate(tempCaseList):
@@ -273,7 +273,7 @@ def openCaseFile(maxFiles=filesToDo): #function that opens the case files
     dataFilepath.write_text(",".join(map(str, finalDataCase)), encoding="utf-8")
 
 
-generateCohorts()
+generateCohorts() #runs the function
 globalMin, globalMax = getGraphScale()
-openControlFile()
-openCaseFile()
+openControlFile() #runs this function
+openCaseFile() #runs the function that it runs
