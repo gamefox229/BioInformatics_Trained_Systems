@@ -116,14 +116,14 @@ def openControlFile(maxFiles=filesToDo):
             "",
             tempControl,
         )
-        tempControl = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempControl)
-        tempControl = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempControl)
-        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"):
-            tempControl = tempControl.replace(token, "")
+        tempControl = re.sub(r"# rsid\tchromosome\tposition\tgenotype", "", tempControl) #removes the header row
+        tempControl = re.sub(r"\b(?:[1-9]|1[0-9]|2[0-2])\b", "", tempControl) #removes the chromosome numbers
+        for token in (" ", "#", "rs", "chromosome", "position", "genotype", "\n", "\t"): #removes all the other stuff that is generated but we dont need but i generated before i decided to frankeinstien all of these files together
+            tempControl = tempControl.replace(token, "") #replaces all occurences of the token with nothing
                 
-        tempControlList = []
-        for char in tempControl:
-            if "a" <= char.lower() <= "z":
+        tempControlList = [] #creates the temporary control list for the control
+        for char in tempControl: #goes through every character in the variable
+            if "a" <= char.lower() <= "z": #the next few lines reassign all of the letters to numbers 1-26
                 tempControlList.append(ord(char.lower()) - ord("a") + 1)
             elif "0" <= char <= "9":
                 tempControlList.append(int(char))
