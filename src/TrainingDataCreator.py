@@ -132,15 +132,15 @@ def openControlFile(maxFiles=filesToDo):
             continue
 
         if not totalsControlList:
-            totalsControlList = [0] * len(tempControlList)
+            totalsControlList = [0] * len(tempControlList) #fallback that sets the parts of controllist to zero
 
-        if len(tempControlList) != len(totalsControlList):
+        if len(tempControlList) != len(totalsControlList): #error for if the lengths dont match
             raise ValueError(f"Control file {num} has {len(tempControlList)} values; expected {len(totalsControlList)}.")
 
         for i, val in enumerate(tempControlList):
             totalsControlList[i] += val
 
-        count += 1
+        count += 1 #maybe the variable that counts, maybe not
 
         print(tempControl) #debug
 
@@ -156,7 +156,7 @@ def openControlFile(maxFiles=filesToDo):
     graphsDir.mkdir(parents=True, exist_ok=True)
     dataDir.mkdir(parents=True, exist_ok=True)
 
-    if len(finalDataControl) >= 5:
+    if len(finalDataControl) >= 5: #the next crazy amt of code is what generates the graph
         n = len(finalDataControl)
         x = np.arange(n)
         y = np.array(finalDataControl, dtype=float)
