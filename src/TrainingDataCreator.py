@@ -187,14 +187,14 @@ def openControlFile(maxFiles=filesToDo):
     dataFilepath.write_text(",".join(map(str, finalDataControl)), encoding="utf-8")
     
 
-def openCaseFile(maxFiles=filesToDo):
-    totalsCaseList = []
-    count = 0
+def openCaseFile(maxFiles=filesToDo): #function that opens the case files
+    totalsCaseList = [] #stores the case files in a list
+    count = 0 #maybe a count variable maybe not
 
-    for num in range(maxFiles): #change to 100 before final (whatever it is rn is for testing unless it is 100)
+    for num in range(maxFiles): #change to 100 before final (whatever it is rn is for testing unless it is 100) nvm it is a variable now
     
-        caseFile = cases[num]
-        tempCase = caseFile
+        caseFile = cases[num] #selects a case
+        tempCase = caseFile #reassigns the case, prob not efficient, idk how to fix it tho
 
         # from here i simplify the entire file and stripp the unneeded things and values
         tempCase = re.sub(
